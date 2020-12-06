@@ -12,8 +12,11 @@ fn main() -> io::Result<()> {
     let ans: usize = responses
         .iter()
         .map(|&group| {
-            let set: HashSet<_> = group.chars().filter(char::is_ascii_lowercase).collect();
-            set.len()
+            group
+                .chars()
+                .filter(char::is_ascii_lowercase)
+                .collect::<HashSet<_>>()
+                .len()
         })
         .sum();
 
