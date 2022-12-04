@@ -7,3 +7,12 @@ edition = "2021"
 
 [dependencies]
 adventofcode_util = { path = "../../util"}
+[[bin]]
+name = "part1"
+path = "src/part1.rs"
+
+[[bin]]
+name = "part2"
+path = "src/part2.rs"
+
+[dependencies]
