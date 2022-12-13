@@ -31,25 +31,32 @@ impl Monke {
     }
 
     pub fn do_op(&self, old: usize) -> usize {
-            match self.operation {
-                (Operand::Old, OpSign::Mul, Operand::Old) => old * old,
-                (Operand::Old, OpSign::Add, Operand::Old) => old + old,
-                (Operand::Old, OpSign::Mul, Operand::Num(n)) => old * n,
-                (Operand::Old, OpSign::Add, Operand::Num(n)) => old + n,
-                (Operand::Num(x), OpSign::Mul, Operand::Num(y)) => x * y,
-                (Operand::Num(x), OpSign::Add, Operand::Num(y)) => x + y,
-                (Operand::Num(n), OpSign::Mul, Operand::Old) => n * n,
-                (Operand::Num(n), OpSign::Add, Operand::Old) => n + n,
-            }
+        match self.operation {
+            (Operand::Old, OpSign::Mul, Operand::Old) => old * old,
+            (Operand::Old, OpSign::Add, Operand::Old) => old + old,
+            (Operand::Old, OpSign::Mul, Operand::Num(n)) => old * n,
+            (Operand::Old, OpSign::Add, Operand::Num(n)) => old + n,
+            (Operand::Num(x), OpSign::Mul, Operand::Num(y)) => x * y,
+            (Operand::Num(x), OpSign::Add, Operand::Num(y)) => x + y,
+            (Operand::Num(n), OpSign::Mul, Operand::Old) => n * n,
+            (Operand::Num(n), OpSign::Add, Operand::Old) => n + n,
+        }
     }
 
     pub fn inspect(&mut self) -> Option<(usize, usize)> {
-        self.n_inspected += 1;
         let x = self.items.pop_front()?;
+        self.n_inspected += 1;
+
+        println!("  monke inspects an item with a worry level of {x}");
+        //println!("{:?}", self);
 
         let x = self.do_op(x);
 
+        println!("    worry level is {:?} to = {}", self.operation, x);
+
         let x = x / 3;
+
+        println!("    monke gets bored. worry level is divided by 3 to {x}");
 
         let x = if x % self.testnum == 0 {
             (self.iftrue, x)
@@ -57,9 +64,13 @@ impl Monke {
             (self.iffalse, x)
         };
 
+        println!(
+            "    item with worry level {} is thrown to monke {}",
+            x.1, x.0
+        );
+
         Some(x)
     }
-
 }
 
 #[derive(Debug)]
@@ -136,33 +147,48 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let monke = Monke::new(items, operation, testnum, iftrue, iffalse);
 
             Some((monke_num, monke))
-
         })
         .collect();
 
-        let mut curr = 0;
-        let mut i = 0;
+    let mut curr = 0;
+    let mut n_round = 1;
 
-        let n_monke: usize = *monkes.keys().max().unwrap();
+    let n_monke: usize = *monkes.keys().max().unwrap();
 
+    dbg!(&monkes);
 
-        while i < 20 {
-            let m = monkes.get_mut(&curr).unwrap();
-            if let Some((n, m)) = m.inspect() {
-                let dest = monkes.get_mut(&n).unwrap();
-                dest.items.push_back(m);
-                i += 1;
+    println!("monke: 0 {:?}", monkes[&0]);
+    while n_round <= 20 {
+        let m = monkes.get_mut(&curr).unwrap();
+        if let Some((n, mon)) = m.inspect() {
+            let dest = monkes.get_mut(&n).unwrap();
+            dest.items.push_back(mon);
+            //println!(
+            //    "monke {} threw to monke {} which now has items {:?}",
+            //    curr, n, dest.items
+            //);
+        } else {
+            curr += 1;
+            if n_monke < curr {
+                curr = 0;
+                println!();
+                println!("End of round {n_round}");
+                n_round += 1;
+                for (k, v) in monkes.iter() {
+                    println!("#monke {k} items: {:?}", v.items);
+                }
             }
-             else {
-                 curr += 1;
-                 curr %= n_monke;
-             }
-
+            println!("monke {curr}:");
         }
+    }
 
     for (k, v) in monkes.iter() {
-        println!("{k}, {}", v.n_inspected);
+        println!("monke {k}, {}", v.n_inspected);
     }
+    let mut monke_business: Vec<_> = monkes.values().map(|v| v.n_inspected).collect();
+    monke_business.sort();
+    let monke_business = monke_business.last().unwrap() * monke_business[monke_business.len() -2];
+    println!("part 1: {monke_business}");
 
     Ok(())
 }
